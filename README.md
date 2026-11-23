@@ -1,85 +1,26 @@
-# VIvian · 三游戏日常控制中心
+# 芙宁娜 · furina
 
-Windows 桌面程序，用来统一调度三款开源游戏自动化引擎的日常任务：
+芙宁娜是为《原神》《崩坏：星穹铁道》和《绝区零》设计的 Windows 多账号日常助手。你可以在一个窗口里选账号、保存每个账号要做的任务，再从首页点「一键日常」。芙宁娜负责切号、安排执行顺序和记录结果，游戏内的日常交给各自的开源引擎。
 
-| 游戏 | 引擎 |
-|---|---|
-| 原神 | [BetterGI](https://github.com/babalae/better-genshin-impact) |
-| 崩坏：星穹铁道 | [March7thAssistant](https://github.com/moesnow/March7thAssistant) |
-| 绝区零 | [ZenlessZoneZero-OneDragon](https://github.com/OneDragon-Anything/ZenlessZoneZero-OneDragon) |
+**开发源码在 [`integration/furina-vnext`](https://github.com/zcwjxy1412/Vivian-cutar/tree/integration/furina-vnext)。** 默认分支 `main` 保留早期模拟器、引擎目录检查和任务计划。当前三游集成版尚未发布可执行文件。
 
-VIvian 不重写这些引擎，而是通过可以独立维护的适配器调用它们。
+## 三款游戏分别能做什么
 
-> **当前开发版 0.3.0-dev（M3 进行中）：模拟引擎 + 只读引擎检查。** 可以只读检查三个引擎的安装目录、核对星铁官方发行包，但**尚未接入任何真实引擎**，不会启动游戏或任何引擎程序。“模拟队列”中的结果都带【模拟】标签，不代表真实的日常完成情况。最近一次正式发布仍是 0.2.0（M2）。
->
-> 使用第三方游戏自动化工具存在账号处罚风险。VIvian 不绕过反作弊、不修改游戏内存、不注入进程、不收集账号密码，也无法保证不受处罚。
+| 游戏 | 日常引擎 | 集成分支中的功能 |
+| --- | --- | --- |
+| 原神 | [BetterGI](https://github.com/babalae/better-genshin-impact) | 为账号绑定 BetterGI 的一条龙档案。核对登录账号后，在游戏大门画面交给 BetterGI 入场并运行所选档案；结束后记录结果、清理本轮进程，再处理下一账号。 |
+| 崩坏：星穹铁道 | [March7thAssistant](https://github.com/moesnow/March7thAssistant) | 识别已保存账号，按账号保存日常设置，串行切号并调用助手。已有双账号 Windows 实机记录，可追溯每个账号的完成依据。 |
+| 绝区零 | [ZenlessZoneZero-OneDragon](https://github.com/OneDragon-Anything/ZenlessZoneZero-OneDragon) | 从登录账号列表截图识别账号，绑定对应的 OneDragon 实例，按源实例的应用组和资源设置执行。双账号连续切换与日常结果仍待完整实机验收。 |
 
-## 里程碑
+## 日常使用
 
-| 里程碑 | 内容 | 状态 |
-|---|---|---|
-| M1 | WPF 基础工程、SQLite 配置、日志 | ✅ 自动化验收通过（`docs/M1_ACCEPTANCE.md`） |
-| M2 | 执行内核：串行调度、三层状态、进程归属、崩溃对账、单实例、紧急停止、模拟队列界面 | ✅ 自动化验收通过（`docs/M2_ACCEPTANCE.md`） |
-| M3 | 接入三款真实引擎 | 🔧 进行中：安全门禁已整合；0.3.0-dev 可只读检查三个引擎、核对星铁官方发行包。**尚无真实适配器，真实任务未开放**（`docs/M3_PREREQUISITES.md`） |
-| M4～M6 | 版本检测与更新回滚、托盘与主题、安装器与签名 | 未开始 |
+1. **选账号和任务。** 在账号与游戏管理里勾选本次参与的账号、调整顺序，保存各自的档案。芙宁娜提供常用设置，详细的一条龙流程、任务组和资源选项由对应引擎管理。
+2. **启动并查看进度。** 从首页提交计划后，可以看到正在处理的游戏和账号。引擎目录有误、配置尚未保存、上次运行待清理时，首页会显示原因和对应的处理入口。
+3. **查看每个账号的结果。** 执行计划和结果保存在本机，可以按计划查回。程序会分别记录执行结果与清理状态；清理或配置恢复尚未确认时，会暂停后续账号。
+4. **通过芙宁娜对话窗操作。** 配置兼容的模型接口后，可在独立浮窗中查询账号、任务和批次进度，也可请芙宁娜拟定配置修改或跨游戏运行计划。核对确认卡上的账号、顺序和任务后提交。关闭聊天后，已接受的计划仍可从主界面查看或停止。
 
-## 试用开发版（0.3.0-dev）
+## 开发与验证
 
-每次 Windows CI 成功后，运行页面的 Artifacts 中都有 **VIvian-dev-win-x64**。下载、解压和使用步骤见 [`docs/RUN_ON_WINDOWS.md`](docs/RUN_ON_WINDOWS.md)。这是模拟引擎开发版：可以只读检查引擎目录，但不会运行任何真实游戏任务。
+原神已有单账号跑完整套流程的使用反馈。后续重点是核对「流程完成但当日领奖条件未满足」时的结果记录、下一账号接续，以及不同账号的战斗策略能否正确切换。星铁有双账号实机记录。绝区零双账号和三游混合队列还需分别完成端到端验证。
 
-## 运行便携版
-
-从 [Releases](https://github.com/zcwjxy1412/Vivian-cutar/releases) 下载 `VIvian-<版本>-win-x64.zip`，解压到一个新目录，运行 `VIvian.exe`。这是自包含发布，不需要另外安装 .NET。当前版本未签名，Windows SmartScreen 可能会提示。
-
-- **模拟队列**：为每款游戏选择一种模拟情形，开始队列，观察串行调度、紧急停止和结果判定
-- **引擎设置**：保存三个引擎的安装目录（目前只保存，不会使用）
-- **概览 / 自检记录**：基础自检
-
-数据保存在 `%LOCALAPPDATA%\VIvian`，日志在其中的 `logs` 子目录。
-
-## 当前状态与安全门禁（M3）
-
-- main 上**没有任何真实引擎适配器**，也不会启动游戏、引擎或任何外部程序。
-- M3 安全门禁（PR #30、#33，含 #20）已通过 Codex 独立验收并整合：有界的适配器调用与状态写入、按 RunId 发放的启动许可、停止时先撤销启动许可。各 PR 状态见 [`docs/README.md`](docs/README.md) 第 5 节。
-- 以下各项仍为 Pending，需要桌面实机或用户授权：桌面 UAC、提权子进程的归属、真实引擎行为、真实游戏。
-- CI 通过只说明模拟程序和工程测试通过，**不等于**安全批准，也不是任何游戏的运行证明。
-
-## 文档
-
-文档导航见 [`docs/README.md`](docs/README.md)。它区分现行规则、验收记录、历史审查与外部研究原文。
-
-## 测试引擎与模拟
-
-- `tests/VIvian.FakeEngine`：一个无害的测试程序，按 `--scenario` 参数表现出成功、失败、卡死、拒绝停止、遗留子进程等行为，用来在 Windows 上验证 Job Object 监管、停止升级和崩溃对账。它只用于测试，不随产品发布。
-- `tests/VIvian.CrashHost`：模拟 VIvian 自身崩溃的宿主，用来验证 kill-on-close 和重启对账。
-- 调度器测试大多使用内存中的脚本引擎和虚拟时钟（`FakeTimeProvider`），结果不依赖机器速度。
-- 需要真实 Windows 进程的测试在其他系统上显示为**跳过**，不算作通过。
-
-## 构建
-
-安装 `global.json` 指定的 .NET SDK（10.0.403），然后在 PowerShell 7 中运行：
-
-```powershell
-./scripts/Build.ps1 -SmokeTest
-```
-
-依次执行：锁定模式依赖还原、Release 构建、xUnit 测试、win-x64 自包含发布、WPF 冒烟测试、打包。输出位于 `artifacts/`。不需要管理员权限。
-
-非 Windows 系统也可以构建和运行大部分测试；需要真实 Windows 进程的测试会显示为**跳过**，不会算作通过。
-
-### CI 与发布
-
-- 每次推送和 PR 都会在 GitHub `windows-latest` 上运行完整流程（`Windows validation` 工作流）。冒烟测试会检查：第二个实例被拒绝、模拟队列跑通、紧急停止耗时、界面线程响应、文字对比度（WCAG AA），并为每个标签页截图
-- 发布：在 Actions → **Release** → Run workflow 中填写版本号。由 Windows CI 构建并验证通过后才会创建 Release；同名版本已存在时会直接停止，不会覆盖。如果存在 `docs/RELEASE_NOTES/<版本>.md`，会把它放在说明的最前面
-
-## 工程结构
-
-| 项目 | 职责 |
-|---|---|
-| `src/VIvian.Core` | 模型与契约；`Execution/` 下是三层状态、证据判定和串行调度器 |
-| `src/VIvian.Infrastructure` | SQLite（模式 v2）、Job Object 进程监管、单实例锁、模拟引擎 |
-| `src/VIvian.App` | WPF 界面、MVVM、依赖注入、日志 |
-| `tests/VIvian.Tests` | 单元测试、持久化测试、真实进程场景测试、源码安全检查 |
-| `tests/VIvian.FakeEngine` | 可编排行为的测试引擎（只用于测试，不随产品发布） |
-| `tests/VIvian.CrashHost` | 崩溃场景测试用的宿主程序 |
-| `docs` | 计划、决策、验收材料、M3 前置清单、外部评审材料（导航：`docs/README.md`） |
+[开发文档与验收记录](https://github.com/zcwjxy1412/Vivian-cutar/blob/integration/furina-vnext/docs/README.md) · [当前分支文档](docs/README.md) · [第三方项目说明](THIRD-PARTY-NOTICES.md)

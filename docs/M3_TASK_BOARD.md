@@ -1,4 +1,6 @@
-# M3 任务与依赖（2026-11-04 更新：预桌面阶段）
+# M3 历史任务表
+
+本表记录 2026 年 11 月 4 日的预桌面阶段。当前开发入口见[项目介绍](../README.md)和[文档索引](README.md)。
 
 策略：先完成所有不依赖真实游戏、桌面 UAC 或真实引擎观察的开发；桌面实测与真实机器集成由 Codex 在用户安装 VIvian 后接手（见 [M3_DESKTOP_TEST_HANDOFF.md](M3_DESKTOP_TEST_HANDOFF.md)）。
 

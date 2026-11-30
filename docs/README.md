@@ -1,6 +1,8 @@
 # 开发文档
 
-芙宁娜的三游集成源码位于 [`integration/furina-vnext`](https://github.com/zcwjxy1412/Vivian-cutar/tree/integration/furina-vnext)。这里按维护任务列出代码入口和验证记录。[项目介绍](../README.md)
+芙芙的三游集成源码位于 [`integration/furina-vnext`](https://github.com/zcwjxy1412/Vivian-cutar/tree/integration/furina-vnext)。这里按维护任务列出代码入口和验证记录。[项目介绍](../README.md)
+
+本机 P0 至 P2 的功能、测试结果和待验收项见[开发进度与验收记录](DEVELOPMENT_STATUS.md)。
 
 | 要处理的事情 | 从这里开始 |
 | --- | --- |

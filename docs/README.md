@@ -1,6 +1,8 @@
 # 文档导航
 
-维护当前芙宁娜三游集成版，请从[开发分支文档](https://github.com/zcwjxy1412/Vivian-cutar/blob/integration/furina-vnext/docs/README.md)进入。该索引按游戏适配、账号管理、运行计划、AI 助手和实机验收整理了源码与记录。[项目介绍](../README.md)
+维护当前芙芙三游集成版，请从[开发分支文档](https://github.com/zcwjxy1412/Vivian-cutar/blob/integration/furina-vnext/docs/README.md)进入。该索引按游戏适配、账号管理、运行计划、AI 助手和实机验收整理了源码与记录。[项目介绍](../README.md)
+
+本机 P0 至 P2 的功能、测试结果和待验收项见[开发进度与验收记录](https://github.com/zcwjxy1412/Vivian-cutar/blob/integration/furina-vnext/docs/DEVELOPMENT_STATUS.md)。
 
 ## 默认分支的源码与资料
 

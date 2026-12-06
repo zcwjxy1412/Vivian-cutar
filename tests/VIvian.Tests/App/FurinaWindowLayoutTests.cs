@@ -12,6 +12,7 @@ using VIvian.Core.Engines;
 using VIvian.Infrastructure.Assistant;
 using VIvian.Infrastructure;
 using VIvian.Infrastructure.Accounts;
+using VIvian.Infrastructure.Processes;
 using VIvian.Infrastructure.Simulation;
 using Xunit;
 
@@ -236,7 +237,11 @@ public sealed class FurinaWindowLayoutTests
             var queue = new QueueViewModel(new QueueScheduler(db, supervisor), db, paths);
             var accounts = new AccountViewModel(db, new AccountRecognitionService(db, new LoginScreenReader()), NoScanWindowShield.Instance);
             var vm = new MainViewModel(db, db, db, db, paths, queue, supervisor, accounts,
-                new MultiAccountOrchestrator(db, null!), new GamePathProvider());
+                new MultiAccountOrchestrator(db, null!), new GamePathProvider())
+            {
+                AcquireConfigurationRecoveryLease = owner =>
+                    DesktopOperationLease.AcquireAt(Path.Combine(fixture.FullName, "desktop.lock"), owner, recovery: true)
+            };
             main = new MainWindow(vm);
             Assert.NotNull(main.FindName("StatusMessageButton"));
             Assert.NotNull(main.FindName("RecheckStatusButton"));

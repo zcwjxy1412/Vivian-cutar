@@ -7,13 +7,14 @@ function Invoke-Dotnet([string[]]$Arguments, [string]$Log) {
     & dotnet @Arguments 2>&1 | Tee-Object -FilePath $Log
     if ($LASTEXITCODE -ne 0) { throw "dotnet failed ($LASTEXITCODE): $($Arguments -join ' ')" }
 }
-# The exact source commit is stamped into the program (InformationalVersion "x.y.z-dev+<sha>") and BUILD-INFO.txt.
+# Git checkouts stamp the source commit into the program and BUILD-INFO.txt.
 # Pull-request builds check out a temporary merge commit; the workflow passes the branch head separately.
-$checkedOut = (& git rev-parse HEAD 2>$null)
+$checkedOut = if ((Test-Path '.git') -and (Get-Command git -ErrorAction SilentlyContinue)) { & git rev-parse HEAD 2>$null }
 if (-not $checkedOut) { $checkedOut = 'unknown' }
 $checkedOut = "$checkedOut".Trim()
 $commit = if ($env:VIVIAN_SOURCE_COMMIT) { $env:VIVIAN_SOURCE_COMMIT.Trim() } else { $checkedOut }
-$revision = @("-p:SourceRevisionId=$commit")
+$revision = @()
+if ($commit -ne 'unknown') { $revision += "-p:SourceRevisionId=$commit" }
 
 Invoke-Dotnet @('--info') 'artifacts/logs/sdk.log'
 Invoke-Dotnet @('restore','VIvian.slnx','--locked-mode','-m:1') 'artifacts/logs/restore.log'
@@ -26,21 +27,25 @@ $required = @('VIvian.exe','VIvian.dll','hostfxr.dll','hostpolicy.dll','coreclr.
 $missing = $required | Where-Object { -not (Test-Path (Join-Path 'artifacts/portable' $_)) }
 if ($missing) { throw "Portable build is incomplete (not self-contained?): $($missing -join ', ')" }
 $version = (Get-Item 'artifacts/portable/VIvian.exe').VersionInfo.ProductVersion
-if ($version -notmatch '-dev') { throw "Unexpected product version '$version' (a development build must carry -dev)" }
+$project = [xml](Get-Content -Raw 'src/VIvian.App/VIvian.App.csproj')
+$expectedVersion = (Select-Xml -Xml $project -XPath '/Project/PropertyGroup/Version').Node.InnerText
+if (-not $version -or $version.Split('+')[0] -cne $expectedVersion) {
+    throw "Unexpected product version '$version' (expected $expectedVersion)"
+}
 Write-Output "VIvian.exe product version: $version"
 
 if ($SmokeTest) { & "$PSScriptRoot/Smoke.ps1" -ExePath (Join-Path (Get-Location) 'artifacts/portable/VIvian.exe') | Tee-Object -FilePath 'artifacts/logs/smoke.log' }
 
 Copy-Item 'docs/RUN_ON_WINDOWS.md' 'artifacts/portable/使用说明-开发版.md' -Force
-Copy-Item 'docs/RELEASE_NOTES/v0.4.0-dev.md' 'artifacts/portable/发布说明.md' -Force
+Copy-Item "docs/RELEASE_NOTES/v$expectedVersion.md" 'artifacts/portable/发布说明.md' -Force
 Copy-Item 'THIRD-PARTY-NOTICES.md' 'artifacts/portable/THIRD-PARTY-NOTICES.md' -Force
 @"
-VIvian development build (pre-desktop)
+furina development build (simulation)
 Product version : $version
 Source commit   : $commit
 Checked out     : $checkedOut$(if ($checkedOut -ne $commit) { ' (pull-request merge commit: built from the branch merged into its base)' })
 CI event        : $env:GITHUB_EVENT_NAME
-Built (UTC)     : $((Get-Date).ToUniversalTime().ToString('yyyy-MM-dd HH:mm:ss'))
+构建时间(UTC): $((Get-Date).ToUniversalTime().ToString('o'))
 Runtime         : self-contained win-x64 (no separate .NET installation required)
 Real engines    : NOT enabled. Simulation engine and read-only engine checks only.
 CI run          : $env:GITHUB_SERVER_URL/$env:GITHUB_REPOSITORY/actions/runs/$env:GITHUB_RUN_ID

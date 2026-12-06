@@ -9,7 +9,9 @@
          March7thAssistant run elevated; an elevated VIvian lets a whole multi-account batch run without a UAC
          prompt per account. Development builds stay asInvoker. -->
     <ApplicationManifest Condition="'$(M5DailyTestBuild)' == 'true'">app.admin.manifest</ApplicationManifest>
-<AssemblyName>VIvian</AssemblyName><Version>0.4.0</Version><InformationalVersion>0.4.0-dev</InformationalVersion>
+<AssemblyName>VIvian</AssemblyName>
+<Version>0.99</Version>
+<InformationalVersion Condition="'$(Configuration)' == 'Debug'">$(Version)-dev</InformationalVersion>
 </PropertyGroup>
 <PropertyGroup Condition="'$(GenshinRewardAcceptanceBuild)' == 'true'">
 <DefineConstants>$(DefineConstants);VIVIAN_GENSHIN_REWARD_ACCEPTANCE</DefineConstants>

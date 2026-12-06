@@ -3,6 +3,7 @@ $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.Drawing
 $source = [Drawing.Bitmap]::new((Join-Path $PSScriptRoot 'icon-source.png'))
 $asset = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../../../src/VIvian.App/Assets/Furina'))
+$previewDirectory = [IO.Directory]::CreateDirectory((Join-Path $PSScriptRoot '../../../artifacts/furina-brand'))
 $frames = [Collections.Generic.List[byte[]]]::new()
 $sizes = @(16,24,32,48,256)
 try {
@@ -21,7 +22,7 @@ try {
    $graphics.DrawImage($source,[Drawing.Rectangle]::new(0,0,$size,$size),0,0,$source.Width,$source.Height,[Drawing.GraphicsUnit]::Pixel,$attributes)
    $bitmap.Save($stream,[Drawing.Imaging.ImageFormat]::Png)
    $bytes=$stream.ToArray(); $frames.Add($bytes)
-   [IO.File]::WriteAllBytes((Join-Path $PSScriptRoot "furina-app-$size.png"),$bytes)
+   [IO.File]::WriteAllBytes((Join-Path $previewDirectory.FullName "furina-app-$size.png"),$bytes)
    if ($size -eq 256) { [IO.File]::WriteAllBytes((Join-Path $asset 'furina-app.png'),$bytes) }
   } finally { $stream.Dispose(); $attributes.Dispose(); $graphics.Dispose(); $bitmap.Dispose() }
  }

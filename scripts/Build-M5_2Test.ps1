@@ -13,12 +13,24 @@ if ($GenshinRewardAcceptance -and (-not $UnifiedInstall -or -not $SkipSmoke)) {
 $name = if ($GenshinRewardAcceptance) { 'VIvian-M6-GenshinRewardAcceptance-win-x64' }
   elseif ($UnifiedInstall) { 'VIvian-M6-Unified-win-x64' } else { 'VIvian-M5.2-AutoSwitch-win-x64' }
 if (Test-Path $Target) { throw "M5.2 输出目录已存在：$Target。请先检查，不自动覆盖。" }
-$commit = if ($env:VIVIAN_SOURCE_COMMIT) { $env:VIVIAN_SOURCE_COMMIT.Trim() } else { (git rev-parse HEAD).Trim() }
+$commit = if ($env:VIVIAN_SOURCE_COMMIT) { $env:VIVIAN_SOURCE_COMMIT.Trim() }
+  elseif ((Test-Path '.git') -and (Get-Command git -ErrorAction SilentlyContinue)) { git rev-parse HEAD 2>$null }
+$versionProperties = @()
+if ($commit) { $versionProperties += "-p:SourceRevisionId=$commit" } else { $commit = 'unknown' }
+# The unified build inherits the app's release version. Earlier test flavors retain their preview identity.
+if (-not $UnifiedInstall -or $GenshinRewardAcceptance) {
+  $preview = if ($commit -eq 'unknown') { '0.5.2-dev' } else { "0.5.2-dev+$commit" }
+  $versionProperties += "-p:InformationalVersion=$preview", '-p:IncludeSourceRevisionInInformationalVersion=false'
+}
 $schema = [regex]::Match((Get-Content 'src/VIvian.Infrastructure/LocalDatabase.cs' -Raw), 'CurrentSchemaVersion = (\d+);').Groups[1].Value
 if (-not $schema) { throw '无法读取数据库版本，拒绝生成不准确的构建信息。' }
-dotnet publish src/VIvian.App/VIvian.App.csproj -c Release -r win-x64 --self-contained true -p:RestoreLockedMode=true -p:M5DailyTestBuild=true "-p:UnifiedInstallBuild=$($UnifiedInstall.IsPresent)" "-p:GenshinRewardAcceptanceBuild=$($GenshinRewardAcceptance.IsPresent)" "-p:InformationalVersion=0.5.2-dev+$commit" -o $Target
+dotnet publish src/VIvian.App/VIvian.App.csproj -c Release -r win-x64 --self-contained true -p:RestoreLockedMode=true -p:M5DailyTestBuild=true "-p:UnifiedInstallBuild=$($UnifiedInstall.IsPresent)" "-p:GenshinRewardAcceptanceBuild=$($GenshinRewardAcceptance.IsPresent)" @versionProperties -o $Target
 if ($LASTEXITCODE -ne 0) { throw 'M5.2 实测版编译失败' }
 if (-not (Test-Path "$Target/VIvian.exe") -or -not (Test-Path "$Target/coreclr.dll")) { throw '自包含产物不完整' }
+$version = (Get-Item "$Target/VIvian.exe").VersionInfo.ProductVersion
+if ($UnifiedInstall -and -not $GenshinRewardAcceptance) {
+  Copy-Item "docs/RELEASE_NOTES/v$($version.Split('+')[0]).md" "$Target/发布说明.md"
+}
 # The compiled flavor and marker must agree. A normal launch of the unified flavor needs a prepared DB.
 if ($UnifiedInstall) {
   'VIvian unified install; prepared profile required' | Set-Content "$Target/VIvian-UnifiedInstall.marker" -Encoding ascii
@@ -36,7 +48,7 @@ Copy-Item 'scripts/Initialize-M6DesktopLock.ps1' "$Target/Initialize-M6DesktopLo
 Copy-Item 'docs/M5_2_ACCOUNT_SWITCH_SCREEN_FLOW.md' "$Target/账号切换截图流程.md"
 @(
   $(if ($UnifiedInstall) { "VIvian M6 合流安装候选" } else { "VIvian M6 星铁隔离测试版" })
-  "版本: 0.5.2-dev+$commit"
+  "版本: $version"
   "源码提交: $commit"
   "构建时间(UTC): $((Get-Date).ToUniversalTime().ToString('o'))"
   "构建标志: M5DailyTestBuild=true UnifiedInstallBuild=$($UnifiedInstall.IsPresent) GenshinRewardAcceptanceBuild=$($GenshinRewardAcceptance.IsPresent)"

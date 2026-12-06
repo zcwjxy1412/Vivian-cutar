@@ -4,7 +4,7 @@
 
 原始参考为既有 Assets/Furina/furina-avatar.png；原生图像工具编辑输出保存在本目录 icon-source.png。提示要求头部特写、紧凑蓝帽、白发、清晰蓝眼、透明背景、简化轮廓，适合小尺寸。生成结果是角色图标资产，不是软件运行截图。
 
-Export-Icon.ps1仅做尺寸和格式转换，生成16/24/32/48/256五张PNG以及含同一五帧的32位ICO；未以代码重绘图像。各帧原样嵌入ICO，目录与PNG头尺寸已校验。16像素下五官细节有限，蓝帽/白发/脸轮廓仍可辨；真实Windows任务栏/快捷方式视觉待总控验收。
+运行 `Export-Icon.ps1` 会把 16、24、32、48、256 像素的 PNG 预览写入仓库根目录下的 `artifacts/furina-brand/`，并更新应用资源中的 256 像素 PNG 和五帧 ICO。各帧原样嵌入ICO，目录与PNG头尺寸已校验。16像素下五官细节有限，蓝帽/白发/脸轮廓仍可辨；真实Windows任务栏/快捷方式视觉待总控验收。
 
 总控接入路径（仓库相对）：
 - src/VIvian.App/Assets/Furina/furina-app.ico：ApplicationIcon使用此文件，含16/24/32/48/256帧。

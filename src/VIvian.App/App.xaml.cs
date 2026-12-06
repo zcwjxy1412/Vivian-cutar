@@ -646,23 +646,19 @@ public partial class App : Application
         window.UpdateLayout();
         if (!main.StatusActionButton.IsVisible || !Equals(main.StatusActionButton.Content, "检查并恢复桌面交接"))
             throw new InvalidOperationException("Missing desktop recovery shortcut next to the error");
-        var broughtIntoView = false;
-        void OnRecoveryTarget(object sender, RequestBringIntoViewEventArgs args) => broughtIntoView = true;
-        main.RecoverDesktopButton.RequestBringIntoView += OnRecoveryTarget;
+        // Recovery and path repair run commands. Exercise navigation through the shortcuts
+        // that actually navigate, without opening the user's desktop lock or a folder picker.
+        vm.ShowStatus("查看本轮记录。", HomeStatusAction.ReviewRuns);
+        window.UpdateLayout();
         main.StatusActionButton.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Button.ClickEvent));
-        main.RecoverDesktopButton.RequestBringIntoView -= OnRecoveryTarget;
-        if (!broughtIntoView)
-            throw new InvalidOperationException("The shortcut did not reveal the desktop recovery button");
-        vm.ShowStatus("请先核对 BetterGI 安装目录。", HomeStatusAction.ConfigureBetterGi);
-        object? browseTarget = null;
-        void OnBrowseTarget(object sender, RequestBringIntoViewEventArgs args) => browseTarget = args.TargetObject;
-        main.EngineSettingsList.RequestBringIntoView += OnBrowseTarget;
+        if (!ReferenceEquals(tabs.SelectedItem, main.RunLogTab))
+            throw new InvalidOperationException("The run-history shortcut did not open the run log");
+        tabs.SelectedIndex = 0;
+        vm.ShowStatus("请先选择引擎安装目录。", HomeStatusAction.ConfigureEngines);
+        window.UpdateLayout();
         main.StatusActionButton.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Button.ClickEvent));
-        main.EngineSettingsList.RequestBringIntoView -= OnBrowseTarget;
-        if (!ReferenceEquals(tabs.SelectedItem, main.EngineEnvironmentTab) ||
-            browseTarget is not System.Windows.Controls.Button
-            { Name: "BrowseEngineFolderButton", DataContext: EngineCard { Id: GameId.Genshin } })
-            throw new InvalidOperationException("The engine shortcut did not reveal BetterGI's browse button");
+        if (!ReferenceEquals(tabs.SelectedItem, main.EngineEnvironmentTab) || !main.EngineSettingsList.IsVisible)
+            throw new InvalidOperationException("The engine settings shortcut did not open the installation paths");
         tabs.SelectedIndex = 0;
         vm.ShowStatus("已就绪。");
         window.UpdateLayout();

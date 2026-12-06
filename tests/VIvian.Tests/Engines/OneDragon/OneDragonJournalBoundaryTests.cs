@@ -102,7 +102,9 @@ public sealed class OneDragonJournalBoundaryTests
         RunUpdate Update(RunPhase phase) => new(id, id, GameId.ZenlessZoneZero, "synthetic", true, phase,
             null, CleanupState.Unconfirmed, null, DateTimeOffset.UtcNow);
         await db.PublishAsync(Update(RunPhase.Starting), default);
-        var boundary = new OneDragonJournalBoundary(TimeSpan.FromMilliseconds(200));
+        // Hold the first write behind a gate to force its timeout. The next write must have enough
+        // time for two real SQLite commits on Windows; use the same budget as the application.
+        var boundary = new OneDragonJournalBoundary(TimeSpan.FromSeconds(8));
         var entered = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         var returned = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -115,12 +117,12 @@ public sealed class OneDragonJournalBoundaryTests
                 await db.PublishAsync(Update(RunPhase.Running), default); // Deliberately ignores cancellation.
                 returned.SetResult();
             });
-            await entered.Task;
+            await entered.Task.WaitAsync(TimeSpan.FromSeconds(12));
             await Assert.ThrowsAsync<TimeoutException>(() => pending);
             var terminal = boundary.WriteAsync(ct => db.PublishAsync(Update(RunPhase.Blocked), ct));
             release.SetResult();
             await terminal;
-            await returned.Task;
+            await returned.Task.WaitAsync(TimeSpan.FromSeconds(12));
             await Assert.ThrowsAsync<InvalidOperationException>(() => boundary.WriteAsync(ct => db.PublishAsync(Update(RunPhase.Running), ct)));
             Assert.Equal(RunPhase.Blocked, Assert.Single(await db.ReadRecentRunsAsync(10)).Phase);
         }

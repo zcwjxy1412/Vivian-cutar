@@ -290,10 +290,13 @@ public sealed partial class MainViewModel : ObservableObject, IExecutionPlanServ
         Log.Information("Temporary configuration restore: {State}", result.State);
     }
 
+    internal Func<string, DesktopOperationLease> AcquireConfigurationRecoveryLease { private get; init; } =
+        static owner => DesktopOperationLease.Acquire(owner, recovery: true);
+
     private async Task RestoreConfigurationAsync()
     {
         if (!CanOperateWorkspace) return;
-        using var desktop = DesktopOperationLease.Acquire(_paths.DataDirectory, recovery: true);
+        using var desktop = AcquireConfigurationRecoveryLease(_paths.DataDirectory);
         var result = await Task.Run(_control.RestorePendingConfiguration);
         ShowRestore(result);
         ShowStatus(result.Detail, result.State == RestoreState.Blocked || _control.HasPendingConfigurationRestore

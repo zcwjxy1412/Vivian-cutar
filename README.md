@@ -4,6 +4,24 @@
 
 [获取 0.99 源码](https://github.com/zcwjxy1412/Vivian-cutar/releases/tag/v0.99) · [Windows 构建说明](https://github.com/zcwjxy1412/Vivian-cutar/blob/v0.99/docs/RUN_ON_WINDOWS.md) · [源项目与致谢](#源项目与致谢)
 
+## 版本与近期进展
+
+**2026 年 12 月 18 日** · 当前公开版本为 **v0.99 源码版**。要构建三游集成版，请[下载 v0.99 源码（ZIP）](https://github.com/zcwjxy1412/Vivian-cutar/archive/refs/tags/v0.99.zip)。默认分支 `main` 中的代码是早期模拟工程。
+
+v0.99 已通过 [Windows 自动化验证](https://github.com/zcwjxy1412/Vivian-cutar/actions/runs/47638784563)，涵盖普通构建、手动执行、日常执行、停止任务和窗口启动检查。各游戏的实机进度见下方接入表。
+
+### 近期使用反馈与修复目标
+
+以下问题来自桌面开发版的使用反馈，公开版尚无对应修复的实机验收记录。
+
+| 使用中遇到的问题 | 修复后应有的表现 |
+| --- | --- |
+| 手动升级源项目后，助手仍可能无法启动任务。自动更新也可能卡在某个下载渠道。 | 每日定时任务开始前先检查已安装的引擎版本。需要更新时，当前渠道超时后尝试备用渠道。更新后重新检查启动入口和账号档案，确认兼容再执行。 |
+| 一轮日常有时需要反复启动才能完成。 | 同一次定时触发只生成一份计划。中断后先核对每个账号的执行记录，跳过已完成的账号，标明还需要处理的任务和原因。 |
+| 原神已跑完流程，因树脂消耗未达到领奖条件，整轮却被判为失败。 | 分别记录流程结果和领奖结果。确认仅缺领奖条件时，显示「流程完成，奖励条件未满足」，待游戏退出、配置恢复后继续下一个账号。 |
+
+遇到中断时，可先在「运行日志」查看最后执行的账号、引擎和停止原因。若首页提示「核对桌面交接」，先确认上一轮的游戏进程已退出、临时配置已恢复，再决定是否重跑。
+
 ## 从两个账号开始
 
 假设你有两个星铁账号，今天想先跑 A，再跑 B。首次使用时，在「引擎与环境」指定游戏和引擎路径，到「账号管理」登记已有登录记录的账号，然后在「游戏管理」分别保存两个号的任务。回到首页，勾选 A、B，排好顺序并启动。
@@ -39,7 +57,7 @@
 
 ## 获取 0.99 源码
 
-0.99 采用公开分支 `integration/furina-vnext` 的三游集成源码。仓库默认分支 `main` 保留早期模拟工程。要构建本页介绍的版本，请下载下方的 0.99 源码。[本版说明](https://github.com/zcwjxy1412/Vivian-cutar/blob/v0.99/docs/RELEASE_NOTES/v0.99.md) · [开发进度与验收范围](https://github.com/zcwjxy1412/Vivian-cutar/blob/v0.99/docs/DEVELOPMENT_STATUS.md)
+[本版说明](https://github.com/zcwjxy1412/Vivian-cutar/blob/v0.99/docs/RELEASE_NOTES/v0.99.md) · [开发进度与验收范围](https://github.com/zcwjxy1412/Vivian-cutar/blob/v0.99/docs/DEVELOPMENT_STATUS.md)
 
 [0.99 发布页](https://github.com/zcwjxy1412/Vivian-cutar/releases/tag/v0.99) · [下载 0.99 源码（ZIP）](https://github.com/zcwjxy1412/Vivian-cutar/archive/refs/tags/v0.99.zip) · [浏览 0.99 源码](https://github.com/zcwjxy1412/Vivian-cutar/tree/v0.99)
 
